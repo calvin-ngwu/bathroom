@@ -2,13 +2,25 @@ import * as T from './three.js';
 const vertexShader=`
 attribute vec3 sun,evening;
 attribute float matId;
+uniform float swing;
 attribute vec2 baked;
 varying vec3 vN,vP,vDay,vNight;
 varying vec2 vUV,vBake;
 flat varying int mat;
 void main(){
  vP=position; vN=normal; vDay=sun; vNight=evening; vUV=uv; vBake=baked; mat=int(matId+.5);
- gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+ // Pivot the shower door and its two-sided pull around the hinge pins.
+ bool pane=mat==25 && vP.x>1.039 && vP.y>.841;
+ bool edge=mat==26 && vP.x>1.0308 && vP.y>.841 && vP.y<1.4688;
+ bool handle=(mat==6||mat==7) && vP.x>.97 && vP.x<1.10 && vP.y>1.37 && vP.y<1.394;
+ if((pane||edge||handle)&&swing>0.){
+  vec2 pivot=vec2(1.03565,.841);
+  float a=1.5707963*swing;
+  mat2 rot=mat2(cos(a),-sin(a),sin(a),cos(a));
+  vP.xy=pivot+rot*(vP.xy-pivot);
+  vN.xy=rot*vN.xy;
+ }
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.);
 }`;
 const fragmentShader=`
 varying vec3 vN,vP,vDay,vNight;
@@ -26,6 +38,16 @@ vec3 tonemap(vec3 v){
  return pow(clamp(c,0.,1.),vec3(.454545));
 }
 vec3 linearize(vec3 s){return pow(s,vec3(2.2));}
+float yarn(vec2 st){
+ vec2 f=fract(st*vec2(.1031,.1030));
+ float d=dot(f,f.yx+33.33);
+ return fract((f.x+d)*(f.y+d));
+}
+float linenTexture(vec2 st){
+ vec2 threads=st*vec2(715.,590.);
+ float coarse=yarn(floor(st*vec2(286.,13.)))*.44+yarn(floor(st*vec2(21.,177.)))*.56;
+ return .055*(coarse-.5)+.059*(yarn(floor(threads))-.5);
+}
 vec3 boxProject(vec3 origin,vec3 dir){
  vec3 wall=mix(vec3(.0,.0,.0),vec3(2.76,3.20,2.54),step(vec3(0.),dir));
  vec3 dist=(wall-origin)/(dir+vec3(.0000001));
@@ -101,7 +123,16 @@ void main(){
   }
  }
  if(mat==11&&vP.y>2.67&&vP.z>.835&&vP.z<.877)lit=max(lit,vec3(.685,.662,.633)*(1.-.31*night));
- if(mat==5)lit+=vec3(.118,.095,.066)*(1.-night);
+ if(mat==5&&vP.z>1.4){
+  vec3 sunTint=vec3(.898,.834,.751);
+  float curtain=1.-smoothstep(1.66,2.16,vP.z);
+  float transmittance=.46+.14*curtain;
+  lit=mix(lit,sunTint,transmittance*(1.-night))+(1.-night)*vec3(.052,.05,.047);
+  lit+=linenTexture(vP.yz)*.88;
+ }
+ if(mat==15)lit*=1.+linenTexture(vec2(vP.x+vP.y,vP.z))*.77;
+ if(mat==20)lit+=linenTexture(vec2(vP.x+vP.y,vP.z))*.68;
+ if(mat==2||mat==11)lit+=.011*(yarn(floor(vUV*vec2(1284.,1397.)))-.5);
  gl_FragColor=vec4(lit,1.);
 }`;
 const vector=(x,y,z)=>new T.Vector3(x,y,z);
@@ -137,7 +168,7 @@ export async function createRoom(canvas){
  const cube=new T.WebGLCubeRenderTarget(256,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
  const probe=new T.CubeCamera(.012,12,cube);
  probe.position.set(1.34,1.49,1.28);
- const uni={sunMap:day,nightMap:eve,oak,sabbia,arab,runner,garden,night:0,colors:palette.map(c=>vector(...c)),surface:palette.map(c=>vector(...c.slice(3))),pass:0,lookingGlass:mirror.texture,mirrorVP:new T.Matrix4(),env:null};
+ const uni={swing:0,sunMap:day,nightMap:eve,oak,sabbia,arab,runner,garden,night:0,colors:palette.map(c=>vector(...c)),surface:palette.map(c=>vector(...c.slice(3))),pass:0,lookingGlass:mirror.texture,mirrorVP:new T.Matrix4(),env:null};
  const uniforms=Object.fromEntries(Object.entries(uni).map(([k,value])=>[k,{value}]));
  let at=0;
  const groups=[];
@@ -200,7 +231,7 @@ export async function createRoom(canvas){
   const dir=vector(-Math.sin(yaw)*Math.cos(pitch),Math.cos(yaw)*Math.cos(pitch),Math.sin(pitch));
   camera.lookAt(camera.position.clone().add(dir));camera.updateMatrixWorld();
   vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(vp);
-  uniforms.night.value=night;
+  uniforms.night.value=night;uniforms.swing.value=v.door||0;
   groups[1].visible=groups[2].visible=groups[5].visible=true;
   caps.visible=false;uniforms.pass.value=0;
   if(Math.abs(night-lastEnv)>.49){capture();lastEnv=night}

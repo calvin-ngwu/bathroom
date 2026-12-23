@@ -55,7 +55,7 @@
 <button id="home" aria-label="Reset view" title="Reset view"><svg><use href="#reset"/></svg></button>
 </div></div>
 <div class="dock">
-<button class="glass" id="aerial">Top view</button>
+<div id="layoutTools"><button class="glass" id="aerial">Top view</button><button class="glass" id="swing" aria-pressed="false">Open shower</button><button class="glass" id="enter">Step inside</button></div>
 <div id="hint" aria-live="polite"><svg><use href="#drag"/></svg><span>Preparing 3D view…</span></div>
 <nav class="glass" aria-label="Camera views">
 <button data-view="0" aria-pressed="true"><img src="room-small.webp" alt=""><span>Overview</span></button>
@@ -66,8 +66,19 @@
 </nav></div>
 <div id="transition"></div>
 </main>
-<dialog id="sheet"><div class="sheetHead"><div class="sub">ARABESCATO BATH</div><button class="dismiss" aria-label="Close panel"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
-<dialog id="gallery"><button class="dismiss glass" aria-label="Close rendering"><svg><use href="#close"/></svg></button><img id="still" src="overview.jpg" alt="Full bathroom rendering"><div id="caption">Daylight rendering</div>
-<div class="capture"><button class="glass" id="togglePhoto">Daylight render</button><a id="download" download="Arabescato.jpg" href="overview.jpg">Save image</a></div></dialog>
+<dialog id="sheet" aria-label="Bathroom design details"><div class="sheetHead"><div class="sub">ARABESCATO BATH</div><button class="dismiss" aria-label="Close panel"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+<dialog id="gallery" aria-label="Bathroom renderings">
+<button class="dismiss glass" aria-label="Close rendering"><svg><use href="#close"/></svg></button>
+<img id="still" alt="Bathroom rendering" draggable="false">
+<a id="download" class="glass" download="Arabescato.jpg" href="overview.jpg">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+Save image</a>
+<div class="capture glass" role="group" aria-label="Select rendering">
+<button data-photo="0" aria-pressed="true">My view</button>
+<button data-photo="1" aria-pressed="false">Daylight</button>
+<button data-photo="2" aria-pressed="false">Overhead</button>
+<button data-photo="3" aria-pressed="false">Evening</button>
+</div>
+</dialog>
 <script type="module" src="app.js"></script>
 </body></html>
