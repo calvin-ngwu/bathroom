@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arabescato Bath · 3D Walkthrough</title>
+<meta name="description" content="A private, interactive bathroom design study with Arabescato 4D, warm oak and brushed nickel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#39342d">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="three.js">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arch" viewBox="0 0 36 40"><path d="M2 38V18a16 16 0 0 1 32 0v20H2Zm5 0V18a11 11 0 0 1 22 0v20M12 38V18a6 6 0 0 1 12 0v20M2 29h32"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.3M12 19.7V22M2 12h2.3M19.7 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14.5A9 9 0 0 1 9.5 3.2a9 9 0 1 0 11.3 11.3Z"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5L2 8Zm1 4.5 9 4.5 9-4.5M3 17l9 4.5 9-4.5"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V4q0-1 1-1h5m6 0h5q1 0 1 1v5m0 6v5q0 1-1 1h-5m-6 0H4q-1 0-1-1v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.1 8M3 4v6h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11.5 11h.6v5.3M12 7.5v.25"/></symbol>
+<symbol id="drag" viewBox="0 0 24 24"><path d="M7 8.2c-3 .7-5 2.1-5 3.8 0 2.6 4.5 4.7 10 4.7s10-2.1 10-4.7c0-1.7-2-3.1-5-3.8M9 13.5l3.5 3.1L9 20m3-9V4"/></symbol>
+<symbol id="move" viewBox="0 0 64 64"><path d="m28 11 4-4 4 4m-8 42 4 4 4-4M11 28l-4 4 4 4m42-8 4 4-4 4"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1V8q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="plan" viewBox="0 0 24 24"><path d="M3 3h18v13h-6v5H3zM3 8h7V3M13 3v7h8M3 11h5v10"/></symbol>
+</svg>
+<main id="viewer" aria-label="Interactive model of the renovated bathroom">
+<img id="poster" alt="Oak vanity, freestanding tub and glass shower with Arabescato stone" src="overview.jpg">
+<canvas id="room" tabindex="0" aria-label="3D bathroom. Drag to turn. Use the move control or W A S D to walk. Pinch or scroll to zoom."></canvas>
+<div class="vignette"></div>
+<header>
+<div class="wordmark"><svg><use href="#arch"/></svg><div><h1>Arabescato Bath</h1><div class="sub">INTERIOR STUDY</div></div></div>
+<div class="toolbar">
+<div class="toggle glass" role="group" aria-label="Lighting">
+<button data-night="0" title="Daylight" aria-label="Daylight" aria-pressed="true"><svg><use href="#sun"/></svg></button>
+<button data-night="1" title="Evening" aria-label="Evening" aria-pressed="false"><svg><use href="#moon"/></svg></button>
+</div>
+<button class="glass" id="materials" aria-label="Materials"><svg><use href="#layers"/></svg><span>Materials</span></button>
+<button class="glass" id="expand" title="Hide controls" aria-label="Hide controls"><svg><use href="#full"/></svg></button>
+</div>
+</header>
+<div id="points"></div>
+<div class="leftTools">
+<button id="about" class="glass" aria-label="Project and navigation" title="Project and navigation"><svg><use href="#info"/></svg></button>
+</div>
+<div id="joystick" class="glass" role="group" aria-label="Movement control"><svg><use href="#move"/></svg><span></span></div>
+<div class="rightTools">
+<button id="photo" class="glass" title="View rendering" aria-label="View rendering"><svg><use href="#camera"/></svg></button>
+<div class="glass zoom">
+<button id="closer" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
+<button id="wider" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
+<button id="home" aria-label="Reset view" title="Reset view"><svg><use href="#reset"/></svg></button>
+</div></div>
+<div class="dock">
+<div id="hint" aria-live="polite"><svg><use href="#drag"/></svg><span>Preparing 3D view…</span></div>
+<nav class="glass" aria-label="Camera views">
+<button data-view="0" aria-pressed="true"><img src="room.jpg" alt=""><span>Overview</span></button>
+<button data-view="1" aria-pressed="false"><img src="vanity.jpg" alt=""><span>Vanity</span></button>
+<button data-view="2" aria-pressed="false"><img src="bath.jpg" alt=""><span>Bath</span></button>
+<button data-view="3" aria-pressed="false"><img src="shower.jpg" alt=""><span>Shower</span></button>
+<button data-view="4" aria-pressed="false"><img src="plan.jpg" alt=""><span>Plan</span></button>
+</nav></div>
+<div id="transition"></div>
+</main>
+<dialog id="sheet"><div class="sheetHead"><div class="sub">ARABESCATO BATH</div><button class="dismiss" aria-label="Close panel"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+<dialog id="gallery"><button class="dismiss glass" aria-label="Close rendering"><svg><use href="#close"/></svg></button><img id="still" src="overview.jpg" alt="Full bathroom rendering"><div id="caption">Daylight rendering</div></dialog>
+<script type="module" src="app.js"></script>
+</body></html>
