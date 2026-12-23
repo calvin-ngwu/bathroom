@@ -37,8 +37,22 @@ float shine(vec3 r,vec3 pos,float size){
  return exp(-dot(d,d)/(size*size+.0001));
 }
 void main(){
- if(pass==1&&vP.x<.051)discard;
+ if(pass==1&&vP.y>3.149)discard;
+ if(pass==4 && (vP.x>2.684||(vP.x>2.61&&vP.y<2.565&&vP.y>1.98&&vP.z>.64)||(vP.x>1.958&&vP.y<1.027&&vP.z>.002&&vP.z<2.52)||(vP.x>1.808&&vP.y<.794&&vP.z>.56&&vP.z<.806)))discard;
  if(pass==3&&(vP.x<-.15||vP.x>2.89||vP.y<-.115||vP.y>3.325||(vP.x>2.12&&vP.y<.862)))discard;
+ if(pass==3){
+  if(vP.z<.003&&(vP.x<-.003||vP.x>2.763||vP.y<-.004||vP.y>3.202||(vP.x>2.001&&vP.y<.988)))discard;
+  if(mat==0 && (vP.x<-.002||vP.x>2.765||vP.y<-.002||vP.y>3.203||(vP.x>2.002&&vP.y<.984)))discard;
+  if(cameraPosition.x>3.12&&vP.x>2.66&&vP.z>.05)discard;
+  if(cameraPosition.x>3.12&&vP.x>2.61&&vP.y<2.565&&vP.y>1.98&&vP.z>.64)discard;
+  if(cameraPosition.x>3.12&&vP.x>1.965&&vP.y<1.02&&vP.z>.721&&vP.y>.03)discard;
+  if(cameraPosition.y>3.62&&vP.y>2.875&&vP.z>1.10&&vP.x>.03)discard;
+  if(cameraPosition.y>3.62&&vP.y>3.193&&vP.z>.88&&vP.x>.03)discard;
+  
+  if(cameraPosition.x<-.37&&vP.x<.10&&vP.z>1.53)discard;
+  if(cameraPosition.y<-.37&&vP.y<.12&&vP.z>.98)discard;
+  if(mat==14){gl_FragColor=vec4(.81,.79,.74,1.);return;}
+ }
  vec3 N=normalize(vN),V=normalize(cameraPosition-vP);
  if(dot(N,V)<0.)N=-N;
  vec3 R=reflect(-V,N);
@@ -73,26 +87,28 @@ void main(){
  else if(mat==1)diffuse=albedo*mix(.43,.21,night);
  vec3 lit=tonemap(diffuse*vec3(1.065,1.119,1.22));
  if(rough<.6&&pass!=2){
-  float shineVal=shine(R,vec3(1.38,.72,2.528),.06+rough*.4)+shine(R,vec3(1.39,1.91,2.528),.06+rough*.4)
-    +shine(R,vec3(2.15,2.69,2.528),.06+rough*.4)+shine(R,vec3(.56,2.44,2.528),.06+rough*.4);
-  shineVal+=shine(R,vec3(.17,.122,1.77),.082+rough*.35)+shine(R,vec3(.17,1.48,1.77),.082+rough*.35);
+  float shineVal=shine(R,vec3(1.57,.72,2.528),.06+rough*.4)+shine(R,vec3(1.78,2.22,2.528),.06+rough*.4)
+    +shine(R,vec3(.553,.8,2.528),.06+rough*.4)+shine(R,vec3(.56,2.44,2.528),.06+rough*.4);
+  shineVal+=shine(R,vec3(1.19,3.03,1.77),.082+rough*.35)+shine(R,vec3(2.548,3.03,1.77),.082+rough*.35);
   vec3 spec=shineVal*vec3(1.,.86,.68);
   if(surface[mat].x>.5){
    vec3 metal=clamp((reflectColor-.46)*1.43+.41,.025,1.)*sqrt(albedo);
+   if(mat==6||mat==7)metal=mix(vec3(dot(metal,vec3(.34,.43,.23)))*vec3(1.,.98,.95),metal,.37);
    lit=mix(lit,metal,.78)+.047+spec*.65;
   }else{
    float fres=(.065+f*.43)*(1.-rough);
    lit=mix(lit,reflectColor,fres)+spec*.21*(1.-rough);
   }
  }
- if(mat==11&&vP.x<.52&&vP.z>.835&&vP.z<.877)lit=max(lit,vec3(.685,.662,.633)*(1.-.31*night));
+ if(mat==11&&vP.y>2.67&&vP.z>.835&&vP.z<.877)lit=max(lit,vec3(.685,.662,.633)*(1.-.31*night));
  if(mat==5)lit+=vec3(.118,.095,.066)*(1.-night);
  gl_FragColor=vec4(lit,1.);
 }`;
 const vector=(x,y,z)=>new T.Vector3(x,y,z);
 export async function createRoom(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
- renderer.setClearColor(0xd2c8b7);
+ renderer.setClearColor(0xe6e1da);
+ renderer.debug.onShaderError=(gl,program)=>{throw new Error(gl.getProgramInfoLog(program)||'3D shader unavailable')};
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(70,1,.015,30),mc=new T.PerspectiveCamera();
  camera.up.set(0,0,1);mc.up.copy(camera.up);
  const loader=new T.TextureLoader();
@@ -109,7 +125,12 @@ export async function createRoom(canvas){
   const data=await res.arrayBuffer();
   const raw=new Uint8Array(data);
   if(raw[0]!==31||raw[1]!==139)return data;
-  return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  try{
+   return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }catch(error){
+   const {gunzipSync}=await import('./inflate.js');
+   return gunzipSync(raw).slice().buffer;
+  }
  }
  const [buf,palette,day,eve,oak,sabbia,arab,runner,garden]=await Promise.all([geometry(),fetch('palette.json').then(x=>x.json()),...['day','night','oak','sabbia','arab','runner','garden'].map(texture)]);
  const mirror=new T.WebGLRenderTarget(1024,768,{depthBuffer:true});
@@ -145,8 +166,9 @@ export async function createRoom(canvas){
  }
  const caps=new T.Group();
  const capMat=new T.MeshBasicMaterial({color:0xfaf5ed});
- for(const [x,y,w,d] of [[-.071,1.6,.15,3.2],[1.38,3.26,3.05,.121],[2.82,2.03,.124,2.34],[2.38,.922,.76,.13],[2.056,.43,.116,.87],[.98,-.055,2.27,.115]]){
-  const rim=new T.Mesh(new T.BoxGeometry(w,d,.038),capMat);
+ for(const [x,y,w,d] of [[-.071,1.6,.15,3.2],[1.37,3.26,3.032,.121],[2.82,2.03,.124,2.34],[2.44,.924,.88,.128],[2.06,.43,.122,.87],[.987,-.055,2.268,.115],[-.07,3.199,.15,.008],[2.003,-.055,.009,.114],[-.141,1.59,.012,3.2],[1.0,-.111,2.258,.011]]){
+  const sideMat=new T.MeshBasicMaterial({color:0xe2d9cd});
+  const rim=new T.Mesh(new T.BoxGeometry(w,d,1),[sideMat,sideMat,sideMat,sideMat,capMat,sideMat]);
   rim.position.set(x,y,2.543);caps.add(rim);
  }
  scene.add(caps);caps.visible=false;
@@ -183,7 +205,7 @@ export async function createRoom(canvas){
   caps.visible=false;uniforms.pass.value=0;
   if(Math.abs(night-lastEnv)>.49){capture();lastEnv=night}
   if(frustum.intersectsObject(groups[4])&&!plan){
-   mc.position.set(.101-x,y,z);mc.lookAt(mc.position.clone().add(vector(-dir.x,dir.y,dir.z)));
+   mc.position.set(x,6.299-y,z);mc.lookAt(mc.position.clone().add(vector(dir.x,-dir.y,dir.z)));
    mc.projectionMatrix.copy(camera.projectionMatrix);mc.updateMatrixWorld();
    uniforms.mirrorVP.value.multiplyMatrices(mc.projectionMatrix,mc.matrixWorldInverse);
    uniforms.pass.value=1;groups[4].visible=false;
@@ -192,8 +214,18 @@ export async function createRoom(canvas){
    uniforms.lookingGlass.value=mirror.texture;uniforms.pass.value=0;groups[4].visible=true;
   }
   caps.visible=plan;
-  if(plan)uniforms.pass.value=3;
-  groups[1].visible=!cut;groups[2].visible=!plan;groups[5].visible=!plan;
+  if(cut)uniforms.pass.value=4;
+  if(plan){
+   uniforms.pass.value=3;
+   const heights=[x<-.37?1.53:2.54,y>3.62?.88:2.54,x>3.12?.05:2.54,x>3.12?.72:2.54,x>3.12?.72:2.54,y<-.37?.98:2.54,x<-.37?1.53:2.54,y<-.37?.98:2.54,x<-.37?1.53:2.54,y<-.37?.98:2.54];
+   caps.children.forEach((rim,i)=>{
+    const top=heights[i]+.022;
+    const bottom=i<6&&heights[i]===2.54?2.526:-.042;
+    rim.scale.z=top-bottom;
+    rim.position.z=(top+bottom)/2;
+   });
+  }
+  groups[1].visible=true;groups[2].visible=!plan;groups[5].visible=!plan;
   renderer.render(scene,camera);
  }
  function project(xyz){

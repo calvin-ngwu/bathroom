@@ -48,24 +48,26 @@
 </div>
 <div id="joystick" class="glass" role="group" aria-label="Movement control"><svg><use href="#move"/></svg><span></span></div>
 <div class="rightTools">
-<button id="photo" class="glass" title="View rendering" aria-label="View rendering"><svg><use href="#camera"/></svg></button>
+<button id="photo" class="glass" title="Capture this view" aria-label="Capture this view"><svg><use href="#camera"/></svg></button>
 <div class="glass zoom">
 <button id="closer" aria-label="Zoom in" title="Zoom in"><svg><use href="#plus"/></svg></button>
 <button id="wider" aria-label="Zoom out" title="Zoom out"><svg><use href="#minus"/></svg></button>
 <button id="home" aria-label="Reset view" title="Reset view"><svg><use href="#reset"/></svg></button>
 </div></div>
 <div class="dock">
+<button class="glass" id="aerial">Top view</button>
 <div id="hint" aria-live="polite"><svg><use href="#drag"/></svg><span>Preparing 3D view…</span></div>
 <nav class="glass" aria-label="Camera views">
-<button data-view="0" aria-pressed="true"><img src="room.jpg" alt=""><span>Overview</span></button>
-<button data-view="1" aria-pressed="false"><img src="vanity.jpg" alt=""><span>Vanity</span></button>
-<button data-view="2" aria-pressed="false"><img src="bath.jpg" alt=""><span>Bath</span></button>
-<button data-view="3" aria-pressed="false"><img src="shower.jpg" alt=""><span>Shower</span></button>
-<button data-view="4" aria-pressed="false"><img src="plan.jpg" alt=""><span>Plan</span></button>
+<button data-view="0" aria-pressed="true"><img src="room-small.webp" alt=""><span>Overview</span></button>
+<button data-view="1" aria-pressed="false"><img src="vanity-small.webp" alt=""><span>Vanity</span></button>
+<button data-view="2" aria-pressed="false"><img src="bath-small.webp" alt=""><span>Bath</span></button>
+<button data-view="3" aria-pressed="false"><img src="shower-small.webp" alt=""><span>Shower</span></button>
+<button data-view="4" aria-pressed="false"><img src="plan-small.webp" alt=""><span>Plan</span></button>
 </nav></div>
 <div id="transition"></div>
 </main>
 <dialog id="sheet"><div class="sheetHead"><div class="sub">ARABESCATO BATH</div><button class="dismiss" aria-label="Close panel"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
-<dialog id="gallery"><button class="dismiss glass" aria-label="Close rendering"><svg><use href="#close"/></svg></button><img id="still" src="overview.jpg" alt="Full bathroom rendering"><div id="caption">Daylight rendering</div></dialog>
+<dialog id="gallery"><button class="dismiss glass" aria-label="Close rendering"><svg><use href="#close"/></svg></button><img id="still" src="overview.jpg" alt="Full bathroom rendering"><div id="caption">Daylight rendering</div>
+<div class="capture"><button class="glass" id="togglePhoto">Daylight render</button><a id="download" download="Arabescato.jpg" href="overview.jpg">Save image</a></div></dialog>
 <script type="module" src="app.js"></script>
 </body></html>
