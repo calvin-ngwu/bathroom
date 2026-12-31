@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+output/
+*.blend[1-9]
+/raw.bin
+/raw.json
+/scene
+/info
+/atlas.json
+/rects
+/light
+/ref
+/solver
